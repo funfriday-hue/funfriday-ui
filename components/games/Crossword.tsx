@@ -61,7 +61,18 @@ export default function Crossword({
     Number(me?.stats?.completionTimeMillis || me?.stats?.timeElapsedSeconds * 1000 || 0) / 1000,
   );
   const displayedSeconds = isFinished ? finalElapsedSeconds : elapsedSeconds;
+  const countdownSeconds = Math.max(
+    0,
+    Math.ceil((playStartsAtMillis - serverNow) / 1000),
+  );
+  const cluesSolved = Number(me?.stats?.cluesSolved ?? me?.score ?? 0);
   const solution: string[][] = privateState?.privateGameData?.solution || [];
+
+  const formatClock = (totalSeconds: number) => {
+    const minutes = Math.floor(Math.max(0, totalSeconds) / 60);
+    const seconds = Math.max(0, totalSeconds) % 60;
+    return `${minutes}:${String(seconds).padStart(2, "0")}`;
+  };
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(Date.now()), 250);
@@ -302,7 +313,7 @@ export default function Crossword({
     <>
     <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-y-auto px-4 pb-6 pt-5 text-white xl:flex-row xl:gap-8">
       <section className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
           <div>
             <p className="text-[10px] font-black uppercase tracking-[.25em] text-cyan-300">
               {String(meta.category || "").replaceAll("_", " ")} crossword
@@ -315,13 +326,21 @@ export default function Crossword({
               answer.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <div className="rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-right">
+        </div>
+        <div className="mt-5 grid grid-cols-3 items-center gap-3">
+          <div className="justify-self-start rounded-xl border border-cyan-400/30 bg-cyan-400/10 px-3 py-2 text-left">
               <p className="text-[9px] font-black uppercase tracking-widest text-cyan-200">Time</p>
               <p className="font-mono text-xl font-black text-cyan-300">
-                {isStarting ? "Starting" : formatTimeElapsed(displayedSeconds)}
+                {isStarting ? `Starts in ${countdownSeconds}` : formatClock(displayedSeconds)}
               </p>
-            </div>
+          </div>
+          <div className="justify-self-center text-center">
+            <p className="text-[9px] font-black uppercase tracking-widest text-zinc-500">Current score</p>
+            <p className="mt-1 text-sm font-black text-emerald-400">
+              {cluesSolved}/{entries.length} clues
+            </p>
+          </div>
+          <div className="justify-self-end">
             {!isFinished && (
               <button
                 type="button"

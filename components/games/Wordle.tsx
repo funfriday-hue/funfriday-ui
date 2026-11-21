@@ -263,8 +263,8 @@ export default function Wordle({ roomId, playerName, playerId, stompClient, publ
       </div>
 
       {/* MATRIX BOARD LAYOUT TILES - Fixed scrolling/fitting via modern layout scaling wrappers */}
-      <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-center p-2 sm:p-4 overflow-hidden select-none">
-        <div className="max-h-full flex flex-col justify-center items-center">
+      <div className="flex-1 min-h-0 w-full flex flex-col items-center justify-start overflow-y-auto p-4 pt-5 sm:p-5 select-none">
+        <div className="flex shrink-0 flex-col items-center">
           <AnimatePresence mode="wait">
             <motion.div key={solvedCount} className="flex flex-col gap-1.5 sm:gap-2">
               {Array.from({ length: MAX_TRIES_PER_WORD }).map((_, rowIndex) => {
