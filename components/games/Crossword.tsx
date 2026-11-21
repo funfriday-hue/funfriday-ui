@@ -42,6 +42,7 @@ export default function Crossword({
   const [board, setBoard] = useState<string[][]>([]);
   const [activeCell, setActiveCell] = useState<Position | null>(null);
   const [direction, setDirection] = useState<Direction>("ACROSS");
+  const [hoveredEntry, setHoveredEntry] = useState<CrosswordEntry | null>(null);
   const [highlightedSolutionEntry, setHighlightedSolutionEntry] =
     useState<CrosswordEntry | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -103,6 +104,24 @@ export default function Crossword({
       (entry) => entry.direction === direction,
     );
   }, [activeCell, direction, entries]);
+
+  // A selected clue remains lightly highlighted after it is clicked. Hovering a
+  // different clue temporarily previews that answer instead.
+  const highlightedEntry = hoveredEntry ?? selectedEntry;
+  const isHighlightedEntryCell = (row: number, column: number) => {
+    if (!highlightedEntry) return false;
+    const offset =
+      highlightedEntry.direction === "ACROSS"
+        ? column - highlightedEntry.column
+        : row - highlightedEntry.row;
+    return (
+      offset >= 0 &&
+      offset < highlightedEntry.length &&
+      (highlightedEntry.direction === "ACROSS"
+        ? row === highlightedEntry.row
+        : column === highlightedEntry.column)
+    );
+  };
 
   const clueStartNumbers = useMemo(() => {
     const numbers = new Map<string, number>();
@@ -325,6 +344,7 @@ export default function Crossword({
           {playablePositions.map(({ row: r, column: c }) => {
             const allowed = playable[r]?.[c];
             const isActive = activeCell?.row === r && activeCell?.column === c;
+            const isEntryHighlighted = isHighlightedEntryCell(r, c);
             const number = clueStartNumbers.get(`${r}:${c}`);
             return (
               <div key={`${r}:${c}`} className="relative aspect-square min-w-0">
@@ -365,7 +385,7 @@ export default function Crossword({
                       setDirection("DOWN");
                     }
                   }}
-                  className={`size-full border border-zinc-700 text-center text-[clamp(0.75rem,2.3vw,1.25rem)] font-black outline-none ${allowed ? "bg-zinc-950 text-cyan-200 focus:bg-cyan-300/15" : "bg-zinc-800 text-transparent"} ${isActive ? "ring-2 ring-inset ring-fuchsia-300" : ""}`}
+                  className={`size-full border border-zinc-700 text-center text-[clamp(0.75rem,2.3vw,1.25rem)] font-black outline-none ${allowed ? "bg-zinc-950 text-cyan-200 focus:bg-cyan-300/15" : "bg-zinc-800 text-transparent"} ${isEntryHighlighted && allowed ? "!bg-fuchsia-300/15" : ""} ${isActive ? "ring-2 ring-inset ring-fuchsia-300" : ""}`}
                 />
               </div>
             );
@@ -385,21 +405,30 @@ export default function Crossword({
               <ol className="mt-2 space-y-2">
                 {entries
                   .filter((entry) => entry.direction === clueDirection)
-                  .map((entry) => (
-                    <li key={`${clueDirection}-${entry.number}`}>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDirection(clueDirection);
-                          requestAnimationFrame(() => focus(entry));
-                        }}
-                        className={`w-full rounded-lg px-2 py-1 text-left text-sm transition-colors hover:bg-white/10 ${selectedEntry?.number === entry.number && direction === clueDirection ? "bg-fuchsia-300/15 text-white" : "text-zinc-300"}`}
-                      >
-                        <b className="mr-2 text-cyan-300">{entry.number}.</b>
-                        {entry.clue}
-                      </button>
-                    </li>
-                  ))}
+                  .map((entry) => {
+                    const isHighlighted =
+                      highlightedEntry?.number === entry.number &&
+                      highlightedEntry?.direction === entry.direction;
+                    return (
+                      <li key={`${clueDirection}-${entry.number}`}>
+                        <button
+                          type="button"
+                          onMouseEnter={() => setHoveredEntry(entry)}
+                          onMouseLeave={() => setHoveredEntry(null)}
+                          onFocus={() => setHoveredEntry(entry)}
+                          onBlur={() => setHoveredEntry(null)}
+                          onClick={() => {
+                            setDirection(clueDirection);
+                            focus({ row: entry.row, column: entry.column });
+                          }}
+                          className={`w-full rounded-lg px-2 py-1 text-left text-sm transition-colors ${isHighlighted ? "bg-fuchsia-300/15 text-white" : "text-zinc-300 hover:bg-white/10"}`}
+                        >
+                          <b className="mr-2 text-cyan-300">{entry.number}.</b>
+                          {entry.clue}
+                        </button>
+                      </li>
+                    );
+                  })}
               </ol>
             </div>
           ))}
