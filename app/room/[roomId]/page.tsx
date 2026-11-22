@@ -11,6 +11,7 @@ import Sudoku from "@/components/games/Sudoku";
 import Dobble from "@/components/games/Dobble";
 import QuizRoyale from "@/components/games/QuizRoyale";
 import Crossword from "@/components/games/Crossword";
+import LogicGrid from "@/components/games/LogicGrid";
 import Leaderboard from "@/components/Leaderboard";
 import WaitingRoom from "@/components/WaitingRoom";
 import { getSortedPlayers } from "@/utils/gameRules";
@@ -29,6 +30,7 @@ export default function RoomPage() {
   const selectedSudokuPuzzleId = Number(searchParams.get("puzzle")) || undefined;
   const selectedSudokuMode = searchParams.get("sudokuMode") ?? undefined;
   const selectedCrosswordPuzzleId = Number(searchParams.get("crossword")) || undefined;
+  const selectedLogicGridPuzzleId = Number(searchParams.get("logicGrid")) || undefined;
   const [playerName, setPlayerName] = useState<string | null>(null);
   const [playerId, setPlayerId] = useState<string | null>(null);
   const [admissionChecked, setAdmissionChecked] = useState(false);
@@ -176,7 +178,7 @@ export default function RoomPage() {
   // The global navigation is fixed. These two games place their timer/progress
   // controls at the top of their own canvas, so reserve the nav's 64px height.
   const needsGameNavClearance = currentStatus !== "WAITING"
-    && (resolvedGameType === "SUDOKU" || resolvedGameType === "WORDLE" || resolvedGameType === "CROSSWORD");
+    && (resolvedGameType === "SUDOKU" || resolvedGameType === "WORDLE" || resolvedGameType === "CROSSWORD" || resolvedGameType === "LOGIC_GRID");
   const roomPlayers = cleanPublic?.players || [];
   const isRoomHost = cleanPublic?.host?.id === playerId
     || cleanPublic?.hostId === playerId
@@ -204,6 +206,7 @@ return (
             selectedSudokuPuzzleId={selectedSudokuPuzzleId}
             selectedSudokuMode={selectedSudokuMode}
             selectedCrosswordPuzzleId={selectedCrosswordPuzzleId}
+            selectedLogicGridPuzzleId={selectedLogicGridPuzzleId}
           />
         ) : resolvedGameType === "SUDOKU" ? (
           <Sudoku 
@@ -228,6 +231,8 @@ return (
           />
         ) : resolvedGameType === "CROSSWORD" ? (
           <Crossword roomId={roomId as string} playerId={playerId!} stompClient={stompClientRef.current!} publicState={cleanPublic} privateState={privateData?.body ? JSON.parse(privateData.body) : privateData} isHost={isRoomHost} />
+        ) : resolvedGameType === "LOGIC_GRID" ? (
+          <LogicGrid roomId={roomId as string} playerId={playerId!} stompClient={stompClientRef.current!} publicState={cleanPublic} privateState={privateData?.body ? JSON.parse(privateData.body) : privateData} isHost={isRoomHost} />
         ) : resolvedGameType === "QUIZ_ROYALE" ? (
           <QuizRoyale roomId={roomId as string} playerId={playerId!} playerName={playerName} stompClient={stompClientRef.current!} publicState={cleanPublic} synchronizedPlayers={synchronizedPlayers} />
         ) : (

@@ -52,6 +52,7 @@ export default function Leaderboard({ scoreBoard, localPlayerName, gameType, act
           const playerName = p.name || "Anonymous";
           const isLocal = playerName === localPlayerName;
           const isActiveTurn = gameType === "QUIZ_ROYALE" && String(p.id) === String(activePlayerId);
+          const logicGridFinished = ["COMPLETED", "FAILED", "GIVEN_UP"].includes(p.status || "");
 
           return (
             <motion.div
@@ -71,8 +72,8 @@ export default function Leaderboard({ scoreBoard, localPlayerName, gameType, act
                 </span>
               </div>
 
-              {/* DYNAMIC RENDERING BLOCK */}
-              <div className="flex justify-between items-center">
+              {/* Logic Grid deliberately hides live accuracy: it would reveal deductions. */}
+              {(gameType !== "LOGIC_GRID" || logicGridFinished) && <div className="flex justify-between items-center">
                 {gameType === "SUDOKU" ? (
                   <div className="text-xs font-black text-cyan-400">
                     {Math.trunc(p.score || 0)}% Progress
@@ -93,13 +94,17 @@ export default function Leaderboard({ scoreBoard, localPlayerName, gameType, act
                       {p.stats?.cluesSolved ?? p.score ?? 0}/{p.stats?.totalClues ?? "?"} Clues
                     </span>
                   </div>
+                ) : gameType === "LOGIC_GRID" ? (
+                  <div className="flex gap-2">
+                    <span className="text-xs font-black text-emerald-500">{p.score || 0} Score</span>
+                  </div>
                 ) : (
                   <div className="flex gap-2">
                     <span className="text-xs font-black text-emerald-500">{p.score || 0} Solved</span>
                     <span className="text-xs font-black text-zinc-400">{p.stats?.tries || 0} Tries</span>
                   </div>
                 )}
-              </div>
+              </div>}
             </motion.div>
           );
         })}

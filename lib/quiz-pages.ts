@@ -2,7 +2,7 @@ export type QuizPageConfig = {
   slug: string;
   name: string;
   icon: string;
-  gameType: "QUIZ_ROYALE" | "WORDLE" | "SUDOKU" | "CROSSWORD";
+  gameType: "QUIZ_ROYALE" | "WORDLE" | "SUDOKU" | "CROSSWORD" | "LOGIC_GRID";
   quizCategory?:
     "CRICKET" | "FOOTBALL" | "BOLLYWOOD" | "WWE" | "INDIA" | "CHESS";
   description: string;
@@ -182,20 +182,48 @@ export const QUIZ_PAGES: QuizPageConfig[] = [
     icon: "✏️",
     gameType: "CROSSWORD",
     description:
-      "Solve compact themed crosswords solo or race friends on the same clue grid.",
+      "Play compact themed crossword puzzles online—solve solo or race friends on the same clue grid.",
     singlePlayerDescription:
       "Choose a themed crossword and solve it at your own pace.",
     multiplayerDescription:
       "Create a room, share the code, and race friends through the same crossword.",
     seoHeading: "Play themed crossword puzzles online",
     seoParagraphs: [
-      "FunFriday Crosswords are compact, themed puzzles built around topics such as cricket, Bollywood, geography, Pokémon, and general knowledge.",
-      "Choose a crossword to solve alone or create a private room and compare live progress with friends.",
+      "FunFriday Crosswords are compact themed crossword puzzles with around 10 to 15 clues. Explore topics including cricket, Bollywood, geography, Pokémon and general knowledge.",
+      "Choose a puzzle, use the clue list to fill the grid, and track your time as you solve. Every crossword is designed for a quick, satisfying play session in your browser.",
+      "Play a crossword alone whenever you want, or create a private room and race friends through the same clue grid with live progress updates.",
     ],
     keywords: [
       "crossword online",
       "multiplayer crossword",
       "themed crossword puzzle",
+      "mini crossword",
+      "crossword puzzles with friends",
+    ],
+  },
+  {
+    slug: "logic-grid",
+    name: "Logic Grid",
+    icon: "🧩",
+    gameType: "LOGIC_GRID",
+    description:
+      "Play Logic Grid puzzles online: use clues and deduction to match every person, place and value.",
+    singlePlayerDescription:
+      "Choose a Logic Grid puzzle and solve it at your own pace.",
+    multiplayerDescription:
+      "Create a room and race friends to solve the same deduction grid.",
+    seoHeading: "Play Logic Grid puzzles online",
+    seoParagraphs: [
+      "Logic Grid puzzles, sometimes called zebra puzzles or logic problems, ask you to use a set of clues to work out the only possible arrangement of people, places, dates and objects.",
+      "Read the story and clues, drag each value into your deduction grid, and keep refining your theory until every row fits. You can cross off clues as you eliminate possibilities.",
+      "Solve a Logic Grid puzzle by yourself or invite friends to a private multiplayer room and see who completes the same deduction challenge first.",
+    ],
+    keywords: [
+      "logic grid puzzle",
+      "zebra puzzle",
+      "deduction puzzle online",
+      "logic puzzles online",
+      "multiplayer logic puzzle",
     ],
   },
 ];

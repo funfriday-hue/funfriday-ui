@@ -55,6 +55,19 @@ const BRAIN_ARCADE_GAMES = [
         "Progress is ranked first; completed boards are then ranked by time.",
     },
   },
+  {
+    id: "logic-grid",
+    name: "Logic Grid",
+    icon: "🧩",
+    route: "/logic-grid-quiz",
+    detail: "Use the clues to work out every person, place, and value in a deduction puzzle.",
+    active: true,
+    instructions: {
+      howToPlay: "Read the clues, then choose one value in every column for each subject. A correct solution has one unique value for every row and category.",
+      multiplayer: "Everyone in the room solves the same puzzle independently while progress updates live.",
+      scoring: "Each correct value earns a point. Complete every value correctly to finish the puzzle.",
+    },
+  },
 ];
 
 const QUIZ_CATEGORIES = [
@@ -264,11 +277,11 @@ export default function HomePage() {
               Mind Games
             </h2>
           </div>
-          <div className="mx-auto flex max-w-3xl flex-wrap justify-center gap-5">
+          <div className="mx-auto grid w-full max-w-5xl grid-cols-2 justify-items-center gap-5 md:grid-cols-4">
             {BRAIN_ARCADE_GAMES.map((game) => (
               <div
                 key={game.id}
-                className="group relative size-48 rounded-[2rem] border border-white/10 bg-zinc-900 p-4 text-center transition-all hover:-translate-y-1 hover:border-cyan-400/60 hover:bg-cyan-400/10 sm:size-52"
+                className="group relative h-48 w-full max-w-52 rounded-[2rem] border border-white/10 bg-zinc-900 p-4 text-center transition-all hover:-translate-y-1 hover:border-cyan-400/60 hover:bg-cyan-400/10 sm:h-52"
               >
                 <Link
                   href={game.route}
@@ -290,6 +303,29 @@ export default function HomePage() {
                 </button>
               </div>
             ))}
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="funfriday-games-heading"
+          className="mx-auto mt-16 w-full max-w-4xl border-t border-white/10 pt-10 text-center"
+        >
+          <p className="text-[10px] font-black uppercase tracking-[.28em] text-cyan-300">
+            Play online, your way
+          </p>
+          <h2
+            id="funfriday-games-heading"
+            className="mt-3 text-2xl font-black uppercase sm:text-3xl"
+          >
+            Online quizzes and brain games for every mood
+          </h2>
+          <div className="mt-5 space-y-3 text-sm leading-7 text-zinc-400 sm:text-base">
+            <p>
+              FunFriday is a free place to play online quizzes, themed crossword puzzles, Sudoku, Wordle Rush and Logic Grid challenges. Start a solo game when you want a quick brain break, or invite friends to a private multiplayer room.
+            </p>
+            <p>
+              Explore <Link href="/crossword-quiz" className="text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">crossword puzzles</Link> for clue-based challenges, or try <Link href="/logic-grid" className="text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">Logic Grid puzzles</Link> for a deeper deduction game.
+            </p>
           </div>
         </section>
       </main>
@@ -505,140 +541,85 @@ export default function HomePage() {
         )}
       </AnimatePresence>
 
-      {/* FOOTER */}
-      <footer className="py-16 border-t border-white/5 bg-black/80 backdrop-blur-md px-6">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-16 border-b border-white/5 pb-12">
-            <p className="mb-6 max-w-3xl text-sm leading-relaxed text-zinc-400">
-              FunFriday is a multiplayer game hub for cricket quizzes, football
-              quizzes, Bollywood quizzes, WWE quizzes, India quizzes, chess
-              quizzes, Wordle Rush, and Sudoku. Create a room, invite friends,
-              and play together in real time.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8 text-zinc-500 text-[10px] uppercase tracking-widest leading-relaxed font-bold">
-              <div>
-                <p className="mb-4 text-white">
-                  The Ultimate Multiplayer Arcade
-                </p>
-                <p>
-                  FunFriday is the premier platform for{" "}
-                  <span className="text-cyan-500">
-                    multiplayer arcade games
-                  </span>
-                  , real-time trivia, and social deduction. Experience the viral
-                  sensation of{" "}
-                  <span className="text-white">Multiplayer Wordle Rush</span>,
-                  where you compete against friends to decode the secret
-                  5-letter word in a high-speed sprint. Our platform is
-                  engineered for low-latency gaming, ensuring every guess and
-                  every point counts in your Friday night sessions.
-                </p>
-              </div>
-              <div>
-                <p className="mb-4 text-white">Social Gaming Reimagined</p>
-                <p>
-                  Whether you are looking for{" "}
-                  <span className="text-cyan-500">
-                    online games to play with friends
-                  </span>{" "}
-                  or challenging the community in rapid-fire trivia rounds, the
-                  FunFriday Protocol provides private room encryption and
-                  seamless browser-based play. No downloads required—just enter
-                  your username, share your room code, and start the
-                  competition. Join thousands of players reinventing the social
-                  arcade experience.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-12">
-            <div className="space-y-4">
-              <h4 className="text-white font-black italic tracking-tighter text-xl">
-                FUN<span className="text-cyan-500">FRIDAY</span>
-              </h4>
-              <p className="text-zinc-500 text-[10px] leading-relaxed uppercase tracking-widest font-medium">
-                The ultimate multiplayer social protocol. <br />
-                Engineered for Friday nights, <br />
-                available every day.
+      <footer
+        aria-label="FunFriday site footer"
+        className="border-t border-white/10 bg-black/80 px-6 py-12"
+      >
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+            <section>
+              <h2 className="text-xl font-black italic tracking-tighter text-white">
+                FUN<span className="text-cyan-400">FRIDAY</span>
+              </h2>
+              <p className="mt-4 max-w-sm text-sm leading-6 text-zinc-400">
+                Free online quizzes and brain games for solo play or private multiplayer rooms. No download required—choose a game, share a code, and play together.
               </p>
-              <div className="flex gap-4 items-center">
-                <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                <span className="text-emerald-500 text-[8px] font-black uppercase tracking-[0.3em]">
-                  System Live
-                </span>
-              </div>
-            </div>
+            </section>
 
-            <div className="space-y-4">
-              <h5 className="text-white text-[11px] font-black uppercase tracking-[0.2em]">
-                About Us
-              </h5>
-              <ul className="space-y-2 text-zinc-500 text-[10px] font-bold uppercase tracking-widest">
-                <li>
-                  <Link
-                    href="/mission"
-                    className="hover:text-cyan-400 transition-colors uppercase font-bold text-[10px] tracking-widest text-left"
-                  >
-                    Our Mission
-                  </Link>
-                </li>
+            <nav aria-label="Quiz categories">
+              <h3 className="text-xs font-black uppercase tracking-[.18em] text-cyan-300">
+                Quiz categories
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm text-zinc-400">
+                {[
+                  ["Cricket Quiz", "/cricket-quiz"],
+                  ["Football Quiz", "/football-quiz"],
+                  ["Bollywood Quiz", "/bollywood-quiz"],
+                  ["Chess Quiz", "/chess-quiz"],
+                ].map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className="transition-colors hover:text-cyan-200">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
               </ul>
-            </div>
+            </nav>
 
-            <div className="space-y-4 p-4 rounded-2xl bg-white/5 border border-white/5 hover:border-cyan-500/30 transition-all duration-300">
-              <h5 className="text-cyan-400 text-[11px] font-black uppercase tracking-[0.2em]">
-                Support Us
-              </h5>
-              <p className="text-zinc-500 text-[9px] uppercase tracking-widest font-bold leading-normal mb-2">
-                Help us keep the servers running and the games free.
-              </p>
-              <ul className="space-y-2 text-white text-[10px] font-black uppercase tracking-widest">
+            <nav aria-label="Brain games">
+              <h3 className="text-xs font-black uppercase tracking-[.18em] text-fuchsia-300">
+                Brain games
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm text-zinc-400">
+                {[
+                  ["Wordle Rush", "/wordle-quiz"],
+                  ["Sudoku", "/sudoku-quiz"],
+                  ["Crossword", "/crossword-quiz"],
+                  ["Logic Grid", "/logic-grid"],
+                ].map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className="transition-colors hover:text-cyan-200">
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <section>
+              <h3 className="text-xs font-black uppercase tracking-[.18em] text-white">
+                FunFriday
+              </h3>
+              <ul className="mt-4 space-y-2 text-sm text-zinc-400">
+                <li><Link href="/mission" className="transition-colors hover:text-cyan-200">Our mission</Link></li>
+                <li><a href="mailto:shriaman93@gmail.com" className="transition-colors hover:text-cyan-200">Contact us</a></li>
                 <li>
                   <a
                     href="https://www.paypal.com/ncp/payment/U7SZJUURVL4Q6"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 group hover:text-cyan-400 transition-colors"
+                    className="transition-colors hover:text-cyan-200"
                   >
-                    Buy us a coffee{" "}
-                    <span className="group-hover:translate-x-1 transition-transform">
-                      →
-                    </span>
+                    Support FunFriday
                   </a>
                 </li>
               </ul>
-            </div>
-
-            <div className="space-y-4">
-              <h5 className="text-white text-[11px] font-black uppercase tracking-[0.2em]">
-                Contact
-              </h5>
-              <ul className="space-y-2 text-zinc-500 text-[10px] font-bold uppercase tracking-widest">
-                <li>
-                  <a
-                    href="mailto:shriaman93@gmail.com"
-                    className="hover:text-cyan-400 transition-colors text-cyan-500"
-                  >
-                    Email HQ
-                  </a>
-                </li>
-              </ul>
-            </div>
+            </section>
           </div>
 
-          <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-zinc-600 text-[9px] font-mono uppercase tracking-[0.3em]">
-              © 2026 FUNFRIDAY LABS. ALL RIGHTS RESERVED.
-            </p>
-            <div className="flex gap-8 text-[9px] font-black text-zinc-500 uppercase tracking-widest">
-              <a href="#" className="hover:text-white transition-colors">
-                Privacy Policy
-              </a>
-              <a href="#" className="hover:text-white transition-colors">
-                Terms of Service
-              </a>
-            </div>
+          <div className="flex flex-col gap-2 pt-6 text-xs text-zinc-500 sm:flex-row sm:items-center sm:justify-between">
+            <p>© 2026 FunFriday. All rights reserved.</p>
+            <p>Built for a quick challenge or a great game night.</p>
           </div>
         </div>
       </footer>

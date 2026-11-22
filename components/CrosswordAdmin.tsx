@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import AdminSectionsNav from "./AdminSectionsNav";
 
 type CrosswordEntry = {
   number: number;
@@ -179,6 +180,7 @@ export default function CrosswordAdmin({ review = false }: { review?: boolean })
       <div className="mx-auto max-w-6xl">
         <p className="text-[10px] font-black uppercase tracking-[.25em] text-cyan-300">Crossword control room</p>
         <h1 className="mt-2 text-3xl font-black uppercase">{review ? "Published crosswords" : "Crossword drafts"}</h1>
+        <div className="mt-5"><AdminSectionsNav review={review} /></div>
         {!token && <p className="mt-4 rounded-xl border border-amber-300/30 bg-amber-300/10 p-4 text-sm text-amber-100">Sign in at <a href="/admin" className="underline">/admin</a> first, then return here.</p>}
         {error && <p className="mt-4 rounded-xl border border-rose-400/30 bg-rose-400/10 p-4 text-sm text-rose-200">{error}</p>}
         <div className="mt-6 grid gap-4">

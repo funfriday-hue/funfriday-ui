@@ -20,16 +20,23 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!page) return {};
 
   return {
-    title: `${page.name} | Play Solo or With Friends | FunFriday`,
+    title: `${page.name} Online | Play Solo or With Friends`,
     description: page.description,
     keywords: page.keywords,
     alternates: { canonical: `/${page.slug}` },
     openGraph: {
-      title: `${page.name} | FunFriday`,
+      title: `${page.name} Online | FunFriday`,
       description: page.description,
       url: `https://funfriday.co.in/${page.slug}`,
-      type: "website"
-    }
+      type: "website",
+      images: [{ url: "/logo.png", width: 512, height: 512, alt: "FunFriday" }],
+    },
+    twitter: {
+      card: "summary",
+      title: `${page.name} Online | FunFriday`,
+      description: page.description,
+      images: ["/logo.png"],
+    },
   };
 }
 

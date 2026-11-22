@@ -18,6 +18,7 @@ interface WaitingRoomProps {
   selectedSudokuPuzzleId?: number;
   selectedSudokuMode?: string;
   selectedCrosswordPuzzleId?: number;
+  selectedLogicGridPuzzleId?: number;
 }
 
 const FALLBACK_MODES: Record<string, GameModeOption[]> = {
@@ -45,7 +46,8 @@ const FALLBACK_MODES: Record<string, GameModeOption[]> = {
     { modeId: "INDIA", displayName: "India" },
     { modeId: "CHESS", displayName: "Chess" }
   ],
-  CROSSWORD: [{ modeId: "CROSSWORD", displayName: "Crossword" }]
+  CROSSWORD: [{ modeId: "CROSSWORD", displayName: "Crossword" }],
+  LOGIC_GRID: [{ modeId: "LOGIC_GRID", displayName: "Logic Grid" }]
 };
 
 export default function WaitingRoom({
@@ -57,7 +59,7 @@ export default function WaitingRoom({
   selectedQuestionKey,
   selectedSudokuPuzzleId,
   selectedSudokuMode
-  ,selectedCrosswordPuzzleId
+  ,selectedCrosswordPuzzleId, selectedLogicGridPuzzleId
 }: WaitingRoomProps) {
   
   const [selectedModeId, setSelectedModeId] = useState<string>("");
@@ -129,7 +131,7 @@ export default function WaitingRoom({
       destination: `/app/game/${roomId}/start`,
       body: JSON.stringify({
         gameMode: selectedModeId,
-        genericProperties: roomType === "QUIZ_ROYALE" ? { strikeLimit, playMode: quizPlayMode, turnSeconds, questionCount } : roomType === "CROSSWORD" && selectedCrosswordPuzzleId ? { puzzleId: selectedCrosswordPuzzleId } : {}
+        genericProperties: roomType === "QUIZ_ROYALE" ? { strikeLimit, playMode: quizPlayMode, turnSeconds, questionCount } : selectedCrosswordPuzzleId ? { puzzleId: selectedCrosswordPuzzleId } : selectedLogicGridPuzzleId ? { puzzleId: selectedLogicGridPuzzleId } : {}
       })
     });
   };
@@ -152,10 +154,10 @@ export default function WaitingRoom({
           turnSeconds: 60,
           questionCount: 1,
           ...(selectedQuestionKey ? { questionKey: selectedQuestionKey } : {})
-        } : selectedSudokuPuzzleId ? { puzzleId: selectedSudokuPuzzleId } : selectedCrosswordPuzzleId ? { puzzleId: selectedCrosswordPuzzleId } : {}
+        } : selectedSudokuPuzzleId ? { puzzleId: selectedSudokuPuzzleId } : selectedCrosswordPuzzleId ? { puzzleId: selectedCrosswordPuzzleId } : selectedLogicGridPuzzleId ? { puzzleId: selectedLogicGridPuzzleId } : {}
       })
     });
-  }, [quickQuiz, soloPlay, roomType, stompClient, roomId, selectedModeId, selectedQuestionKey, selectedSudokuPuzzleId, selectedCrosswordPuzzleId]);
+  }, [quickQuiz, soloPlay, roomType, stompClient, roomId, selectedModeId, selectedQuestionKey, selectedSudokuPuzzleId, selectedCrosswordPuzzleId, selectedLogicGridPuzzleId]);
 
   const handleKickPlayer = (playerId: string, playerName: string) => {
     if (!amIActuallyHost || !stompClient || !roomId) return;

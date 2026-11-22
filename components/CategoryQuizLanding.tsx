@@ -9,6 +9,7 @@ import type { QuizPageConfig } from "@/lib/quiz-pages";
 import { QUIZ_PAGES } from "@/lib/quiz-pages";
 import SudokuPuzzleCatalogue from "@/components/SudokuPuzzleCatalogue";
 import CrosswordPuzzleCatalogue from "@/components/CrosswordPuzzleCatalogue";
+import LogicGridPuzzleCatalogue from "@/components/LogicGridPuzzleCatalogue";
 
 type LaunchMode = "solo" | "multiplayer" | "join";
 type QuizQuestionProgress = { bestCorrectAnswers: number; answerCount: number; completed: boolean };
@@ -34,6 +35,7 @@ export default function CategoryQuizLanding({ page }: { page: QuizPageConfig }) 
   const [selectedQuestionKey, setSelectedQuestionKey] = useState<string | null>(null);
   const [selectedSudokuPuzzle, setSelectedSudokuPuzzle] = useState<{ id: number; size: 6 | 9 } | null>(null);
   const [selectedCrosswordPuzzle, setSelectedCrosswordPuzzle] = useState<number | null>(null);
+  const [selectedLogicGridPuzzle, setSelectedLogicGridPuzzle] = useState<number | null>(null);
   const [lockedQuestionCount, setLockedQuestionCount] = useState(0);
   const [catalogRefresh, setCatalogRefresh] = useState(0);
   const [questionFilter, setQuestionFilter] = useState<ProgressFilter>("ALL");
@@ -95,6 +97,7 @@ export default function CategoryQuizLanding({ page }: { page: QuizPageConfig }) 
     setSelectedQuestionKey(null);
     setSelectedSudokuPuzzle(null);
     setSelectedCrosswordPuzzle(null);
+    setSelectedLogicGridPuzzle(null);
     if (name.trim()) {
       void handleLaunch(nextMode, null, null);
       return;
@@ -103,7 +106,7 @@ export default function CategoryQuizLanding({ page }: { page: QuizPageConfig }) 
   };
 
   const handleLaunch = async (launchMode: LaunchMode | null = mode, questionKey: string | null = selectedQuestionKey,
-                              sudokuPuzzle = selectedSudokuPuzzle, crosswordPuzzle = selectedCrosswordPuzzle) => {
+                              sudokuPuzzle = selectedSudokuPuzzle, crosswordPuzzle = selectedCrosswordPuzzle, logicGridPuzzle = selectedLogicGridPuzzle) => {
     if (!name.trim()) {
       setError("Enter your name to continue.");
       return;
@@ -143,7 +146,7 @@ export default function CategoryQuizLanding({ page }: { page: QuizPageConfig }) 
       Cookies.set("playerName", name.trim(), { expires: 1, path: "/" });
       sessionStorage.setItem("funfriday-room-admission", room.roomId);
       const autoStart = launchMode === "solo"
-        ? (page.gameType === "QUIZ_ROYALE" ? `?quick=1${questionKey ? `&question=${encodeURIComponent(questionKey)}` : ""}` : `?solo=1${sudokuPuzzle ? `&puzzle=${sudokuPuzzle.id}&sudokuMode=SUDOKU_${sudokuPuzzle.size}X${sudokuPuzzle.size}` : crosswordPuzzle ? `&crossword=${crosswordPuzzle}` : ""}`)
+        ? (page.gameType === "QUIZ_ROYALE" ? `?quick=1${questionKey ? `&question=${encodeURIComponent(questionKey)}` : ""}` : `?solo=1${sudokuPuzzle ? `&puzzle=${sudokuPuzzle.id}&sudokuMode=SUDOKU_${sudokuPuzzle.size}X${sudokuPuzzle.size}` : crosswordPuzzle ? `&crossword=${crosswordPuzzle}` : logicGridPuzzle ? `&logicGrid=${logicGridPuzzle}` : ""}`)
         : "";
       router.push(`/room/${room.roomId}${autoStart}`);
     } catch (launchError) {
@@ -171,6 +174,7 @@ export default function CategoryQuizLanding({ page }: { page: QuizPageConfig }) 
     openLaunch("solo");
   };
   const startSelectedCrosswordPuzzle = (puzzleId:number) => { if(name.trim()) { void handleLaunch("solo",null,null,puzzleId); return; } setSelectedCrosswordPuzzle(puzzleId); openLaunch("solo"); };
+  const startSelectedLogicGridPuzzle = (puzzleId:number) => { if(name.trim()) { void handleLaunch("solo",null,null,null,puzzleId); return; } setSelectedLogicGridPuzzle(puzzleId); openLaunch("solo"); };
 
   const requestGoogleLogin = () => window.dispatchEvent(new Event("funfriday-request-google-login"));
   useEffect(() => {
@@ -186,6 +190,22 @@ export default function CategoryQuizLanding({ page }: { page: QuizPageConfig }) 
 
   return (
     <main className="min-h-screen bg-[#0a0a0b] px-6 pb-20 pt-20 text-white sm:pt-24">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Game",
+            name: page.name,
+            description: page.description,
+            url: `https://funfriday.co.in/${page.slug}`,
+            gamePlatform: "Web browser",
+            applicationCategory: "Game",
+            genre: page.gameType === "CROSSWORD" ? "Crossword puzzle" : page.gameType === "LOGIC_GRID" ? "Logic puzzle" : "Trivia game",
+            isAccessibleForFree: true,
+          }),
+        }}
+      />
       <div className="mx-auto w-full max-w-6xl">
         <header className="text-center">
           <span className="text-3xl" aria-hidden="true">{page.icon}</span>
@@ -269,6 +289,7 @@ export default function CategoryQuizLanding({ page }: { page: QuizPageConfig }) 
 
         {page.gameType === "SUDOKU" && <SudokuPuzzleCatalogue onSelect={startSelectedSudokuPuzzle} />}
         {page.gameType === "CROSSWORD" && <CrosswordPuzzleCatalogue onSelect={startSelectedCrosswordPuzzle} />}
+        {page.gameType === "LOGIC_GRID" && <LogicGridPuzzleCatalogue onSelect={startSelectedLogicGridPuzzle} />}
 
         <article className="mx-auto mt-16 max-w-4xl border-t border-white/10 pt-12 text-center">
           <p className="text-[10px] font-black uppercase tracking-[.28em] text-cyan-300">FunFriday game guide</p>

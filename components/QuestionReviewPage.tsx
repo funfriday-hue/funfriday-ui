@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useState } from "react";
+import AdminSectionsNav from "./AdminSectionsNav";
 
 type Answer = {
   id: number;
@@ -374,6 +375,7 @@ export default function QuestionReviewPage({ mode }: { mode: Mode }) {
   return (
     <main className="min-h-screen bg-[#090a0f] px-5 pb-12 pt-28 text-white">
       <section className="mx-auto max-w-5xl">
+        <AdminSectionsNav review={!isDraftMode} />
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-white/10 pb-6">
           <div>
             <p className="font-mono text-xs uppercase tracking-[.35em] text-cyan-400">

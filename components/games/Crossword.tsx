@@ -311,6 +311,7 @@ export default function Crossword({
 
   return (
     <>
+    {isStarting && <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-6 text-center backdrop-blur-sm"><div className="w-full max-w-md rounded-3xl border border-fuchsia-300/30 bg-fuchsia-300/10 p-8 shadow-2xl"><p className="text-xs font-black uppercase tracking-[.4em] text-fuchsia-300">Starting Crossword</p><p className="mt-5 text-sm font-black uppercase tracking-[.3em] text-zinc-300">Begins in</p><p className="mt-1 text-6xl font-black text-cyan-300">{countdownSeconds}</p></div></div>}
     <div className="mx-auto flex h-full w-full max-w-6xl flex-col overflow-y-auto px-4 pb-6 pt-5 text-white xl:flex-row xl:gap-8">
       <section className="min-w-0 flex-1">
         <div>
