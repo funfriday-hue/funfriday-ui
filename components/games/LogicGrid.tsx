@@ -247,9 +247,9 @@ export default function LogicGrid({
           </section>
         )}
         <div
-          className={`mt-4 grid gap-4 ${attrs.length >= 4 ? "2xl:grid-cols-[minmax(0,1fr)_330px]" : "xl:grid-cols-[minmax(0,1fr)_340px]"}`}
+          className={`mt-4 grid gap-4 ${attrs.length >= 4 ? "xl:grid-cols-[minmax(0,1fr)_300px] 2xl:grid-cols-[minmax(0,1fr)_340px]" : "xl:grid-cols-[minmax(0,1fr)_340px]"}`}
         >
-          <section className="rounded-2xl border border-white/10 bg-zinc-950 p-4">
+          <section className="min-w-0 rounded-2xl border border-white/10 bg-zinc-950 p-4">
             <div className="mb-3 flex items-center justify-between gap-3">
               <h2 className="text-sm font-black uppercase tracking-[.2em] text-cyan-300">
                 Your deductions
@@ -398,7 +398,7 @@ export default function LogicGrid({
               </div>
             </div>
           </section>
-          <aside className="space-y-3">
+          <aside className="min-w-0 space-y-3">
             <section className="rounded-2xl border border-white/10 bg-zinc-950 p-4">
               <h2 className="text-sm font-black uppercase tracking-widest text-cyan-300">
                 Story
