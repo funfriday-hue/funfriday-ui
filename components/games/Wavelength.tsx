@@ -706,9 +706,7 @@ function TelepathyWheel({
         <text
           x="18"
           y="240"
-          textLength="130"
-          lengthAdjust="spacingAndGlyphs"
-          className="fill-slate-400 text-[9px] font-black uppercase tracking-[1px]"
+          className="fill-slate-300 text-[10px] font-bold"
         >
           {leftLabel}
         </text>
@@ -716,9 +714,7 @@ function TelepathyWheel({
           x="382"
           y="240"
           textAnchor="end"
-          textLength="130"
-          lengthAdjust="spacingAndGlyphs"
-          className="fill-slate-400 text-[9px] font-black uppercase tracking-[1px]"
+          className="fill-slate-300 text-[10px] font-bold"
         >
           {rightLabel}
         </text>
