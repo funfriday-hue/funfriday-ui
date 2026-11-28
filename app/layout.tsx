@@ -1,6 +1,7 @@
 import Navbar from '@/components/Navbar';
 import './globals.css';
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { ADSENSE_CLIENT } from '@/lib/adsense';
 
 export const metadata: Metadata = {
@@ -54,11 +55,8 @@ export default function RootLayout({
       <head>
         <script
           async
-          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
-          crossOrigin="anonymous"
-        />
-        <script
           type="application/ld+json"
+          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: JSON.stringify({
               '@context': 'https://schema.org',
@@ -72,6 +70,14 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-slate-950 min-h-full flex flex-col text-white m-0 p-0">
+        {/* Load AdSense after React hydrates: ad/privacy extensions commonly rewrite its server-side tag. */}
+        <Script
+          id="adsense-loader"
+          async
+          strategy="afterInteractive"
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`}
+          crossOrigin="anonymous"
+        />
         <Navbar />
         {/* This wrapper captures exactly 100% of the remaining viewport space */}
         <div className="flex-1 flex flex-col min-h-0 relative w-full">

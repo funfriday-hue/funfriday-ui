@@ -104,6 +104,20 @@ const QUIZ_ROYALE_GUIDE = {
   },
 };
 
+const WAVELENGTH_GUIDE = {
+  id: "wavelength",
+  name: "Telepathy",
+  icon: "📡",
+  route: "/telepathy",
+  detail: "A team-versus-team spectrum game of clues, discussion, and instinct.",
+  active: true,
+  instructions: {
+    howToPlay: "Split into two balanced teams. On each turn, the clue giver sees a hidden target on a spectrum and has 30 seconds to submit a clue of up to 50 characters. The other team has 75 seconds to discuss and place the dial.",
+    multiplayer: "Telepathy is a room-code team game for 4–14 players. Join a team in the lobby, then take turns giving clues and making the final dial placement.",
+    scoring: "The closer the dial lands to the hidden target, the more points the guessing team wins. The game ends when a team reaches 10 points or after 10 rounds.",
+  },
+};
+
 export default function HomePage() {
   const router = useRouter();
 
@@ -112,7 +126,7 @@ export default function HomePage() {
   const [isJoining, setIsJoining] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showInfo, setShowInfo] = useState<
-    null | (typeof BRAIN_ARCADE_GAMES)[0] | typeof QUIZ_ROYALE_GUIDE
+    null | (typeof BRAIN_ARCADE_GAMES)[0] | typeof QUIZ_ROYALE_GUIDE | typeof WAVELENGTH_GUIDE
   >(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedGame, setSelectedGame] = useState<string>("wordle");
@@ -124,6 +138,13 @@ export default function HomePage() {
     syncName();
     window.addEventListener("funfriday-auth-updated", syncName);
     return () => window.removeEventListener("funfriday-auth-updated", syncName);
+  }, []);
+
+  useEffect(() => {
+    const openJoin = () => triggerJoinFlow();
+    window.addEventListener("funfriday-open-join", openJoin);
+    if (new URLSearchParams(window.location.search).get("join") === "1") openJoin();
+    return () => window.removeEventListener("funfriday-open-join", openJoin);
   }, []);
 
   const triggerJoinFlow = () => {
@@ -238,13 +259,6 @@ export default function HomePage() {
               >
                 How to play
               </button>
-              <button
-                type="button"
-                onClick={triggerJoinFlow}
-                className="inline-flex items-center gap-2 rounded-xl border border-fuchsia-300/50 bg-fuchsia-400/10 px-4 py-2 text-[10px] font-black uppercase tracking-widest text-fuchsia-100 transition-colors hover:bg-fuchsia-400/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-fuchsia-300"
-              >
-                <Users size={15} /> Join with code
-              </button>
             </div>
           </div>
           <div className="mx-auto mt-5 grid w-full max-w-6xl grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5 lg:grid-cols-6">
@@ -267,15 +281,24 @@ export default function HomePage() {
           </div>
         </section>
 
+        {/* BOARD GAMES */}
+        <section className="mt-12 w-full max-w-7xl border-t border-white/10 pt-10">
+          <div className="mb-7 text-center">
+            <h2 className="text-4xl font-black uppercase tracking-tight text-amber-100 sm:text-5xl">Board Games</h2>
+          </div>
+          <div className="mx-auto grid w-full max-w-5xl grid-cols-1 justify-items-center gap-5 sm:grid-cols-2 md:grid-cols-4">
+            <div className="group relative h-48 w-full max-w-52 rounded-[2rem] border border-white/10 bg-zinc-900 p-4 text-center transition-all hover:-translate-y-1 hover:border-cyan-400/60 hover:bg-cyan-400/10 sm:h-52">
+              <Link href="/telepathy" aria-label="Open Telepathy" className="absolute inset-0 rounded-[2rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200" />
+              <div className="pointer-events-none flex w-full flex-col items-center"><span className="block text-3xl">📡</span><h3 className="mt-4 text-lg font-black uppercase tracking-wide">Telepathy</h3></div>
+              <button type="button" onClick={() => setShowInfo(WAVELENGTH_GUIDE)} className="relative z-10 mt-4 text-[10px] font-black uppercase tracking-widest text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">How to play</button>
+            </div>
+          </div>
+        </section>
+
         {/* MIND GAMES */}
         <section className="mt-12 w-full max-w-7xl border-t border-white/10 pt-10">
           <div className="mb-7 text-center">
-            <p className="text-[10px] font-black uppercase tracking-[.3em] text-fuchsia-300">
-              Solo or multiplayer
-            </p>
-            <h2 className="mt-2 text-4xl font-black uppercase tracking-tight text-fuchsia-300 sm:text-5xl">
-              Mind Games
-            </h2>
+            <h2 className="text-4xl font-black uppercase tracking-tight text-fuchsia-300 sm:text-5xl">Mind Games</h2>
           </div>
           <div className="mx-auto grid w-full max-w-5xl grid-cols-2 justify-items-center gap-5 md:grid-cols-4">
             {BRAIN_ARCADE_GAMES.map((game) => (
@@ -317,14 +340,17 @@ export default function HomePage() {
             id="funfriday-games-heading"
             className="mt-3 text-2xl font-black uppercase sm:text-3xl"
           >
-            Online quizzes and brain games for every mood
+            Online quizzes, puzzles and board games for every mood
           </h2>
           <div className="mt-5 space-y-3 text-sm leading-7 text-zinc-400 sm:text-base">
             <p>
-              FunFriday is a free place to play online quizzes, themed crossword puzzles, Sudoku, Wordle Rush and Logic Grid challenges. Start a solo game when you want a quick brain break, or invite friends to a private multiplayer room.
+              FunFriday is a free place to play online quizzes, themed crossword puzzles, Sudoku, Wordle Rush, Logic Grid challenges and Telepathy. Start a solo game when you want a quick brain break, or invite friends to a private multiplayer room.
             </p>
             <p>
               Explore <Link href="/crossword-quiz" className="text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">crossword puzzles</Link> for clue-based challenges, or try <Link href="/logic-grid" className="text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">Logic Grid puzzles</Link> for a deeper deduction game.
+            </p>
+            <p>
+              Want a group challenge? Play <Link href="/telepathy" className="text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">Telepathy</Link>, the room-code board game where teams give clever clues and guide a dial toward a hidden target.
             </p>
           </div>
         </section>
@@ -546,7 +572,7 @@ export default function HomePage() {
         className="border-t border-white/10 bg-black/80 px-6 py-12"
       >
         <div className="mx-auto max-w-6xl">
-          <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+          <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-[1.5fr_1fr_1fr_1fr_1fr]">
             <section>
               <h2 className="text-xl font-black italic tracking-tighter text-white">
                 FUN<span className="text-cyan-400">FRIDAY</span>
@@ -594,6 +620,11 @@ export default function HomePage() {
                   </li>
                 ))}
               </ul>
+            </nav>
+
+            <nav aria-label="Board games">
+              <h3 className="text-xs font-black uppercase tracking-[.18em] text-amber-200">Board games</h3>
+              <ul className="mt-4 space-y-2 text-sm text-zinc-400"><li><Link href="/telepathy" className="transition-colors hover:text-cyan-200">Telepathy</Link></li></ul>
             </nav>
 
             <section>
