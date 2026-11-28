@@ -49,6 +49,10 @@ export default function Wavelength({
     teamNames[activeTeam] ||
     "The clue giver";
   const target = privateGame.target ?? meta.target;
+  const spectrumLabels = {
+    leftLabel: String(meta.leftLabel || "Left"),
+    rightLabel: String(meta.rightLabel || "Right"),
+  };
   const dialValue = canGuess ? dial : Number(meta.dialPosition || 0);
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 200);
@@ -191,6 +195,7 @@ export default function Wavelength({
                           <TelepathyWheel
                             target={Number(target)}
                             revealTarget
+                            {...spectrumLabels}
                           />
                           <p className="mt-1 text-xs text-amber-100/75">
                             The coloured scoring zones are visible only to you.
@@ -254,6 +259,7 @@ export default function Wavelength({
                             dial={dial}
                             interactive
                             onDialChange={setDialAndSync}
+                            {...spectrumLabels}
                           />
                           <p className="mt-1 text-center text-xs font-bold uppercase tracking-[.2em] text-zinc-500">
                             Drag the needle along the dial
@@ -278,11 +284,12 @@ export default function Wavelength({
                             target={Number(target)}
                             dial={dialValue}
                             revealTarget
+                            {...spectrumLabels}
                           />
                         </>
                       ) : (
                         <>
-                          <TelepathyWheel dial={dialValue} />
+                          <TelepathyWheel dial={dialValue} {...spectrumLabels} />
                           <Waiting
                             message={`The ${teamNames[guessingTeam] || "guessing team"} is discussing their answer…`}
                           />
@@ -330,6 +337,7 @@ export default function Wavelength({
                         dial={dialValue}
                         revealTarget
                         animateReveal
+                        {...spectrumLabels}
                       />
                     </div>
                     <p className="mt-3 text-6xl font-black text-white">
@@ -467,6 +475,8 @@ export default function Wavelength({
 function TelepathyWheel({
   target,
   dial,
+  leftLabel = "Left",
+  rightLabel = "Right",
   revealTarget = false,
   animateReveal = false,
   interactive = false,
@@ -474,6 +484,8 @@ function TelepathyWheel({
 }: {
   target?: number;
   dial?: number;
+  leftLabel?: string;
+  rightLabel?: string;
   revealTarget?: boolean;
   animateReveal?: boolean;
   interactive?: boolean;
@@ -692,18 +704,23 @@ function TelepathyWheel({
           strokeWidth="3"
         />
         <text
-          x="35"
+          x="18"
           y="240"
-          className="fill-slate-400 text-[10px] font-black uppercase tracking-[2px]"
+          textLength="130"
+          lengthAdjust="spacingAndGlyphs"
+          className="fill-slate-400 text-[9px] font-black uppercase tracking-[1px]"
         >
-          LEFT
+          {leftLabel}
         </text>
         <text
-          x="320"
+          x="382"
           y="240"
-          className="fill-slate-400 text-[10px] font-black uppercase tracking-[2px]"
+          textAnchor="end"
+          textLength="130"
+          lengthAdjust="spacingAndGlyphs"
+          className="fill-slate-400 text-[9px] font-black uppercase tracking-[1px]"
         >
-          RIGHT
+          {rightLabel}
         </text>
       </svg>
     </div>
