@@ -49,6 +49,9 @@ export default function Wavelength({
     teamNames[activeTeam] ||
     "The clue giver";
   const target = privateGame.target ?? meta.target;
+  const cardOptions = Array.isArray(privateGame.cardOptions)
+    ? privateGame.cardOptions
+    : [];
   const spectrumLabels = {
     leftLabel: String(meta.leftLabel || "Left"),
     rightLabel: String(meta.rightLabel || "Right"),
@@ -86,7 +89,9 @@ export default function Wavelength({
     });
   };
   const remainingProgress =
-    phase === "CLUE"
+    phase === "SELECT_CARD"
+      ? phaseSeconds / 20
+      : phase === "CLUE"
       ? phaseSeconds / 30
       : phase === "GUESS"
         ? phaseSeconds / 75
@@ -96,7 +101,9 @@ export default function Wavelength({
             ? phaseSeconds / 300
             : 0;
   const phaseLabel =
-    phase === "CLUE"
+    phase === "SELECT_CARD"
+      ? "Choose spectrum"
+      : phase === "CLUE"
       ? "Clue phase"
       : phase === "GUESS"
         ? "Dial phase"
@@ -106,7 +113,9 @@ export default function Wavelength({
             ? "Round break"
             : "Final result";
   const turnAnnouncement =
-    phase === "CLUE"
+    phase === "SELECT_CARD"
+      ? `${clueGiverName} chooses a spectrum`
+      : phase === "CLUE"
       ? `${clueGiverName} gives the hint`
       : phase === "GUESS"
         ? `${teamNames[guessingTeam] || "Active team"} guesses the clue`
@@ -153,9 +162,15 @@ export default function Wavelength({
               <div className="flex items-center justify-between gap-5">
                 <div>
                   <h2 className="text-lg font-black uppercase sm:text-xl">
-                    {meta.leftLabel}{" "}
-                    <span className="mx-2 text-zinc-600">↔</span>{" "}
-                    {meta.rightLabel}
+                    {phase === "SELECT_CARD" ? (
+                      "Choosing a spectrum"
+                    ) : (
+                      <>
+                        {meta.leftLabel}{" "}
+                        <span className="mx-2 text-zinc-600">↔</span>{" "}
+                        {meta.rightLabel}
+                      </>
+                    )}
                   </h2>
                 </div>
                 <div className="text-right">
@@ -178,6 +193,53 @@ export default function Wavelength({
               </div>
 
               <AnimatePresence mode="wait">
+                {phase === "SELECT_CARD" && (
+                  <motion.section
+                    key="select-card"
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -14 }}
+                    className="mx-auto mt-5 max-w-3xl"
+                  >
+                    {isClueGiver ? (
+                      <>
+                        <p className="text-center text-xs font-black uppercase tracking-[.24em] text-amber-200">
+                          Choose one spectrum
+                        </p>
+                        <p className="mt-2 text-center text-sm text-zinc-400">
+                          Only you can see these choices. Pick before the timer ends.
+                        </p>
+                        <div className="mt-5 grid gap-3 sm:grid-cols-3">
+                          {cardOptions.map((card: any, index: number) => (
+                            <button
+                              key={`${card.leftLabel}-${card.rightLabel}-${index}`}
+                              type="button"
+                              onClick={() =>
+                                publish("WAVELENGTH_SELECT_CARD", {
+                                  cardOptionIndex: index,
+                                })
+                              }
+                              className="min-h-36 rounded-2xl border border-amber-300/30 bg-amber-300/[.06] p-4 text-left transition hover:-translate-y-0.5 hover:border-cyan-300 hover:bg-cyan-300/[.09] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                            >
+                              <p className="text-[10px] font-black uppercase tracking-[.2em] text-amber-200">
+                                {card.category}
+                              </p>
+                              <p className="mt-5 text-sm font-black text-white">
+                                {card.leftLabel}
+                              </p>
+                              <p className="my-1 text-xs text-zinc-500">↔</p>
+                              <p className="text-sm font-black text-white">
+                                {card.rightLabel}
+                              </p>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    ) : (
+                      <Waiting message="The clue giver is choosing a spectrum…" />
+                    )}
+                  </motion.section>
+                )}
                 {phase === "CLUE" && (
                   <motion.section
                     key="clue"
