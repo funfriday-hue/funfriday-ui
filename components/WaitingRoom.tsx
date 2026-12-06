@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, useMemo, useRef } from "react";
-import { Users, ArrowRight, Sliders, Copy, Check, Info, X } from "lucide-react";
+import { Users, ArrowRight, Sliders, Copy, Check, Info, X, Mic, MicOff } from "lucide-react";
 
 interface GameModeOption {
   modeId: string;
@@ -47,7 +47,8 @@ const FALLBACK_MODES: Record<string, GameModeOption[]> = {
     { modeId: "CHESS", displayName: "Chess" }
   ],
   CROSSWORD: [{ modeId: "CROSSWORD", displayName: "Crossword" }],
-  LOGIC_GRID: [{ modeId: "LOGIC_GRID", displayName: "Logic Grid" }]
+  LOGIC_GRID: [{ modeId: "LOGIC_GRID", displayName: "Logic Grid" }],
+  FLOCK_TOGETHER: [{ modeId: "FLOCK_TOGETHER", displayName: "Think Like Flock · 8 White Sheep" }]
 };
 
 export default function WaitingRoom({
@@ -68,6 +69,7 @@ export default function WaitingRoom({
   const [turnSeconds, setTurnSeconds] = useState(60);
   const [questionCount, setQuestionCount] = useState(1);
   const [copied, setCopied] = useState(false);
+  const [micMutedOverride, setMicMutedOverride] = useState<boolean | null>(null);
   const autoStartRef = useRef(false);
 
   // Safely grab the room payload root
@@ -102,6 +104,22 @@ export default function WaitingRoom({
   }, [actualRoom, roomType]);
 
   const playerCount = playersArray.length;
+  const minimumPlayers = roomType === "FLOCK_TOGETHER" ? 4 : 1;
+  const canLaunch = playerCount >= minimumPlayers;
+  const micMutedFor = (player: any) => {
+    const id = player.id || player.playerId;
+    return id === currentPlayerId && micMutedOverride !== null
+      ? micMutedOverride
+      : player.micMuted !== false;
+  };
+  const toggleMic = (player: any) => {
+    const muted = !micMutedFor(player);
+    setMicMutedOverride(muted);
+    stompClient?.publish({
+      destination: `/app/game/${roomId}/mic`,
+      body: JSON.stringify({ muted }),
+    });
+  };
 
   useEffect(() => {
     if (roomType === "QUIZ_ROYALE" && actualRoom?.initialGameMode) {
@@ -204,7 +222,7 @@ export default function WaitingRoom({
         )}
 
         {/* LOBBY HOST CONFIGURATION PANEL */}
-        {!quickQuiz && !soloPlay && amIActuallyHost && modes.length > 0 && (
+        {!quickQuiz && !soloPlay && roomType !== "FLOCK_TOGETHER" && amIActuallyHost && modes.length > 0 && (
           <div className="relative z-10 bg-zinc-900/20 border border-white/5 rounded-3xl p-5 mb-6 text-left backdrop-blur-md">
             <div className="flex items-center gap-2 text-zinc-500 mb-3 border-b border-white/5 pb-2">
               <Sliders size={12} className="text-cyan-500" />
@@ -307,16 +325,25 @@ export default function WaitingRoom({
                   key={pId} 
                   className={`group bg-zinc-900/40 border px-5 py-3 rounded-2xl flex justify-between items-center transition-all 
                     ${isThisPlayerHost ? "border-cyan-500/20 bg-cyan-500/5" : "border-zinc-800/40"}
-                    ${isMe ? "ring-1 ring-white/5" : ""}`}
+                    ${roomType === "FLOCK_TOGETHER" && isMe ? "border-cyan-300/70 bg-cyan-300/10 ring-1 ring-cyan-300/25" : isMe ? "ring-1 ring-white/5" : ""}`}
                 >
                   <div className="flex min-w-0 items-center gap-3">
                     <div className={`w-1.5 h-1.5 shrink-0 rounded-full ${isConnected ? (isThisPlayerHost ? 'bg-cyan-500 shadow-[0_0_8px_rgba(6,182,212,0.5)]' : 'bg-zinc-700') : 'bg-rose-400'}`} />
                     {!isConnected && <span className="shrink-0 text-[8px] font-black uppercase tracking-wider text-rose-300">Not connected</span>}
                     <span className="font-black text-xs uppercase tracking-wide text-zinc-300 group-hover:text-cyan-400 transition-colors">
-                      {displayName} {isMe && <span className="text-[10px] text-zinc-500 lowercase italic ml-1">(you)</span>}
+                      {displayName} {isMe && <span className="ml-1 text-[9px] font-bold lowercase tracking-normal text-cyan-200/80">(you)</span>}
                     </span>
                   </div>
                   <div className="flex shrink-0 items-center gap-2">
+                  {roomType === "FLOCK_TOGETHER" && (isMe ? (
+                    <button type="button" onClick={() => toggleMic(player)} className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border transition ${micMutedFor(player) ? "border-white/15 text-zinc-400" : "border-emerald-300/50 bg-emerald-400/10 text-emerald-200"}`} title={micMutedFor(player) ? "Microphone muted" : "Microphone live"} aria-label={micMutedFor(player) ? "Unmute your microphone" : "Mute your microphone"}>
+                      {micMutedFor(player) ? <MicOff size={14} /> : <Mic size={14} />}
+                    </button>
+                  ) : (
+                    <span className={`inline-flex h-7 w-7 items-center justify-center rounded-lg border ${micMutedFor(player) ? "border-white/10 text-zinc-500" : "border-emerald-300/35 bg-emerald-400/10 text-emerald-200"}`} title={micMutedFor(player) ? "Microphone muted" : "Microphone live"} aria-label={micMutedFor(player) ? "Microphone muted" : "Microphone live"}>
+                      {micMutedFor(player) ? <MicOff size={14} /> : <Mic size={14} />}
+                    </span>
+                  ))}
                   {amIActuallyHost && !isThisPlayerHost && (
                     <button type="button" onClick={() => handleKickPlayer(pId, displayName)} className="rounded-md border border-rose-400/30 p-1 text-rose-300 transition-colors hover:bg-rose-400/10" title={`Remove ${displayName}`} aria-label={`Remove ${displayName}`}>
                       <X size={12} />
@@ -337,12 +364,18 @@ export default function WaitingRoom({
         {/* ACTION / COOLDOWN DISPATCH BAR */}
         {!quickQuiz && !soloPlay && <div className="relative z-10 pt-4 border-t border-zinc-900">
           {amIActuallyHost ? (
-            <button
-              onClick={handleLaunchClick}
-              className="group w-full py-4 bg-white text-black font-black rounded-2xl hover:bg-cyan-400 transition-all uppercase tracking-[0.2em] text-xs flex items-center justify-center gap-3 active:scale-95 shadow-xl"
-            >
-              Initialize Match <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-            </button>
+            <div>
+              {roomType === "FLOCK_TOGETHER" && !canLaunch && (
+                <p className="mb-3 text-center text-[10px] font-black uppercase tracking-widest text-amber-200">Need {minimumPlayers - playerCount} more player{minimumPlayers - playerCount === 1 ? "" : "s"} to start</p>
+              )}
+              <button
+                onClick={handleLaunchClick}
+                disabled={!canLaunch}
+                className="group flex w-full items-center justify-center gap-3 rounded-2xl bg-white py-4 text-xs font-black uppercase tracking-[0.2em] text-black shadow-xl transition-all hover:bg-cyan-400 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                Initialize Match <ArrowRight size={14} className="transition-transform group-hover:translate-x-1" />
+              </button>
+            </div>
           ) : (
             <div className="flex flex-col items-center gap-2.5 py-2">
               <div className="flex gap-1.5">

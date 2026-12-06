@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import Cookies from "js-cookie";
 import { motion, AnimatePresence } from "framer-motion";
-import { X, Users, Trophy, Target } from "lucide-react";
+import { X, Users, Trophy, Target, BookOpen, CircleHelp } from "lucide-react";
 
 const BRAIN_ARCADE_GAMES = [
   {
@@ -118,6 +118,20 @@ const WAVELENGTH_GUIDE = {
   },
 };
 
+const FLOCK_TOGETHER_GUIDE = {
+  id: "flock_together",
+  name: "Think Like Flock",
+  icon: "🐑",
+  route: "/flock-together",
+  detail: "Answer privately, match the flock, and avoid the Black Sheep.",
+  active: true,
+  instructions: {
+    howToPlay: "Everyone gets 45 seconds to answer the same question privately. The host reveals answers one at a time, then confirms who earns White Sheep.",
+    multiplayer: "Think Like Flock needs 4–14 players in one live room. The host can resolve a round for up to 10 minutes and control transfers if the host disconnects.",
+    scoring: "Match the largest group to earn a White Sheep. A Black Sheep holder cannot win. Reach 8 White Sheep without the Black Sheep to win.",
+  },
+};
+
 export default function HomePage() {
   const router = useRouter();
 
@@ -126,8 +140,9 @@ export default function HomePage() {
   const [isJoining, setIsJoining] = useState(false);
   const [showModal, setShowModal] = useState(false);
   const [showInfo, setShowInfo] = useState<
-    null | (typeof BRAIN_ARCADE_GAMES)[0] | typeof QUIZ_ROYALE_GUIDE | typeof WAVELENGTH_GUIDE
+    null | (typeof BRAIN_ARCADE_GAMES)[0] | typeof QUIZ_ROYALE_GUIDE | typeof WAVELENGTH_GUIDE | typeof FLOCK_TOGETHER_GUIDE
   >(null);
+  const [boardGuide, setBoardGuide] = useState<null | "telepathy-how" | "telepathy-rules" | "flock-how" | "flock-rules">(null);
   const [isLoading, setIsLoading] = useState(false);
   const [selectedGame, setSelectedGame] = useState<string>("wordle");
   const [selectedQuizCategory, setSelectedQuizCategory] =
@@ -290,7 +305,12 @@ export default function HomePage() {
             <div className="group relative h-48 w-full max-w-52 rounded-[2rem] border border-white/10 bg-zinc-900 p-4 text-center transition-all hover:-translate-y-1 hover:border-cyan-400/60 hover:bg-cyan-400/10 sm:h-52">
               <Link href="/telepathy" aria-label="Open Telepathy" className="absolute inset-0 rounded-[2rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-cyan-200" />
               <div className="pointer-events-none flex w-full flex-col items-center"><span className="block text-3xl">📡</span><h3 className="mt-4 text-lg font-black uppercase tracking-wide">Telepathy</h3></div>
-              <button type="button" onClick={() => setShowInfo(WAVELENGTH_GUIDE)} className="relative z-10 mt-4 text-[10px] font-black uppercase tracking-widest text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">How to play</button>
+              <div className="relative z-10 mt-4 flex justify-center"><button type="button" onClick={() => setBoardGuide("telepathy-how")} className="text-[10px] font-black uppercase tracking-widest text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">How to play</button></div>
+            </div>
+            <div className="group relative h-48 w-full max-w-52 rounded-[2rem] border border-white/10 bg-zinc-900 p-4 text-center transition-all hover:-translate-y-1 hover:border-amber-300/60 hover:bg-amber-300/10 sm:h-52">
+              <Link href="/flock-together" aria-label="Open Think Like Flock" className="absolute inset-0 rounded-[2rem] focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-200" />
+              <div className="pointer-events-none flex w-full flex-col items-center"><span className="block text-3xl">🐑</span><h3 className="mt-4 text-lg font-black uppercase tracking-wide">Think Like Flock</h3></div>
+              <div className="relative z-10 mt-4 flex justify-center"><button type="button" onClick={() => setBoardGuide("flock-how")} className="text-[10px] font-black uppercase tracking-widest text-cyan-300 underline decoration-cyan-400/50 underline-offset-4 hover:text-white">How to play</button></div>
             </div>
           </div>
         </section>
@@ -655,6 +675,7 @@ export default function HomePage() {
         </div>
       </footer>
 
+      <BoardGuideModal kind={boardGuide} onClose={() => setBoardGuide(null)} />
       <style jsx global>{`
         .perspective-1000 {
           perspective: 1000px;
@@ -671,4 +692,14 @@ export default function HomePage() {
       `}</style>
     </div>
   );
+}
+
+function BoardGuideModal({ kind, onClose }: { kind: "telepathy-how" | "telepathy-rules" | "flock-how" | "flock-rules" | null; onClose: () => void }) {
+  const flock = kind?.startsWith("flock") ?? false;
+  const rules = kind?.endsWith("rules") ?? false;
+  const name = flock ? "Think Like Flock" : "Telepathy";
+  const icon = rules ? <BookOpen size={15}/> : <CircleHelp size={15}/>;
+  const how = flock ? ["Write privately. Everyone submits one answer within 45 seconds.", "Reveal the flock. The host chooses player circles and reveals answers one at a time.", "Match the crowd. A single largest matching group earns White Sheep; a sole unmatched answer can receive Black Sheep.", "Reach eight. Collect eight White Sheep without holding Black Sheep. Keep playing if the lead is tied."] : ["Join a balanced team. Both teams need at least two players.", "Give one clue. The active clue giver sees a hidden point and submits a short clue.", "Read the room. Their teammates discuss the clue and place the shared dial.", "Score and alternate. Landing nearer the target earns more points; first to 10 wins."];
+  const ruleRows = flock ? [["Set up", "Four to fourteen players answer every question."], ["White Sheep", "Only one most-common answer group earns a White Sheep. Tied most-common answers earn nothing."], ["Black Sheep", "Only exactly one unmatched answer creates Black Sheep. Its holder keeps it until the host passes or removes it, and can still earn White Sheep."], ["Winning", "An eligible player needs eight White Sheep. When eligible leaders tie, continue until one player leads."], ["Host review", "The host reveals answers, awards sheep by drag and drop, and has a shared ten-minute reveal and review window."]] : [["Set up", "Four to fourteen players form two balanced teams of at least two players each."], ["Clue phase", "The active clue giver sees the hidden target and has 30 seconds to submit one clue."], ["Guess phase", "The team has 75 seconds to discuss and place its shared dial."], ["Points", "The centre scores 4 points, then adjacent bands score 3 and 2. A miss scores 0."], ["Winning", "The first team to 10 points wins; otherwise, the leader after 10 rounds wins."]];
+  return <AnimatePresence>{kind && <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onMouseDown={onClose} className="fixed inset-0 z-[150] flex items-center justify-center bg-black/80 p-5 backdrop-blur-md"><motion.section initial={{ opacity: 0, y: 18, scale: .97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12 }} transition={{ type: "spring", damping: 24 }} onMouseDown={event => event.stopPropagation()} role="dialog" aria-modal="true" aria-label={`${name} ${rules ? "rule book" : "how to play"}`} className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-[2rem] border border-white/15 bg-[#101015] p-6 shadow-2xl sm:p-8"><div className="flex items-start justify-between gap-4"><div><p className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[.28em] text-cyan-300">{icon}{name}</p><h2 className="mt-2 text-3xl font-black uppercase">{rules ? "Rule book" : "How to play"}</h2></div><button onClick={onClose} aria-label="Close" className="rounded-full border border-white/15 p-2 text-zinc-300 transition hover:bg-white/10 hover:text-white"><X size={18}/></button></div>{rules ? <div className="mt-7 space-y-5 text-sm leading-6 text-zinc-300">{ruleRows.map(([title, copy]) => <section key={title}><h3 className="font-black uppercase text-cyan-100">{title}</h3><p className="mt-1">{copy}</p></section>)}</div> : <ol className="mt-7 space-y-4 text-sm leading-6 text-zinc-300">{how.map((copy, index) => <li key={copy}><b className="text-white">{index + 1}. </b>{copy}</li>)}</ol>}</motion.section></motion.div>}</AnimatePresence>;
 }

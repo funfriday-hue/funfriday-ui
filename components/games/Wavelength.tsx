@@ -114,7 +114,7 @@ export default function Wavelength({
             : "Final result";
   const turnAnnouncement =
     phase === "SELECT_CARD"
-      ? `${clueGiverName} chooses a spectrum`
+      ? `${clueGiverName} is choosing the spectrum`
       : phase === "CLUE"
       ? `${clueGiverName} gives the hint`
       : phase === "GUESS"
@@ -206,9 +206,6 @@ export default function Wavelength({
                         <p className="text-center text-xs font-black uppercase tracking-[.24em] text-amber-200">
                           Choose one spectrum
                         </p>
-                        <p className="mt-2 text-center text-sm text-zinc-400">
-                          Only you can see these choices. Pick before the timer ends.
-                        </p>
                         <div className="mt-5 grid gap-3 sm:grid-cols-3">
                           {cardOptions.map((card: any, index: number) => (
                             <button
@@ -259,9 +256,6 @@ export default function Wavelength({
                             revealTarget
                             {...spectrumLabels}
                           />
-                          <p className="mt-1 text-xs text-amber-100/75">
-                            The coloured scoring zones are visible only to you.
-                          </p>
                         </div>
                         <form
                           onSubmit={(event) => {

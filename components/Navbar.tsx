@@ -13,7 +13,7 @@ import { createPortal } from 'react-dom';
 const NAV_GROUPS = [
   { label: 'Quiz Royale', items: QUIZ_PAGES.filter((page) => page.gameType === 'QUIZ_ROYALE').map((page) => ({ label: page.name, href: `/${page.slug}` })) },
   { label: 'Mind Games', items: QUIZ_PAGES.filter((page) => ['WORDLE', 'SUDOKU', 'CROSSWORD', 'LOGIC_GRID'].includes(page.gameType)).map((page) => ({ label: page.name, href: `/${page.slug}` })) },
-  { label: 'Board Games', items: [{ label: 'Telepathy', href: '/telepathy' }] },
+  { label: 'Board Games', items: [{ label: 'Telepathy', href: '/telepathy' }, { label: 'Think Like Flock', href: '/flock-together' }] },
 ];
 
 export default function Navbar() {

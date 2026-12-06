@@ -14,6 +14,7 @@ import Crossword from "@/components/games/Crossword";
 import LogicGrid from "@/components/games/LogicGrid";
 import Wavelength from "@/components/games/Wavelength";
 import WavelengthLobby from "@/components/WavelengthLobby";
+import FlockTogether from "@/components/games/FlockTogether";
 import RoomVoiceChat from "@/components/RoomVoiceChat";
 import Leaderboard from "@/components/Leaderboard";
 import WaitingRoom from "@/components/WaitingRoom";
@@ -181,29 +182,30 @@ export default function RoomPage() {
   // The global navigation is fixed. These two games place their timer/progress
   // controls at the top of their own canvas, so reserve the nav's 64px height.
   const needsGameNavClearance = currentStatus !== "WAITING"
-    && (resolvedGameType === "SUDOKU" || resolvedGameType === "WORDLE" || resolvedGameType === "CROSSWORD" || resolvedGameType === "LOGIC_GRID" || resolvedGameType === "WAVELENGTH");
+    && (resolvedGameType === "SUDOKU" || resolvedGameType === "WORDLE" || resolvedGameType === "CROSSWORD" || resolvedGameType === "LOGIC_GRID" || resolvedGameType === "WAVELENGTH" || resolvedGameType === "FLOCK_TOGETHER");
   const roomPlayers = cleanPublic?.players || [];
   const isRoomHost = cleanPublic?.host?.id === playerId
     || cleanPublic?.hostId === playerId
     || roomPlayers.some((player: any) => String(player?.id) === String(playerId) && (player?.host === true || player?.isHost === true));
+  const allowsGameScroll = currentStatus !== "WAITING" && resolvedGameType === "FLOCK_TOGETHER";
 
 // roomId/page.tsx
 
 return (
-  <div className={`flex w-full bg-black text-white font-sans select-none ${currentStatus === "WAITING" ? "min-h-[100dvh] overflow-y-auto" : "h-[100dvh] overflow-hidden"}`}>
+  <div className={`flex w-full bg-black text-white font-sans select-none ${currentStatus === "WAITING" || allowsGameScroll ? "min-h-[100dvh] overflow-y-auto" : "h-[100dvh] overflow-hidden"}`}>
     <RoomVoiceChat
       roomId={roomId as string}
       playerId={playerId}
       stompClient={stompClientRef.current}
       players={roomPlayers}
-      enabled={resolvedGameType === "WAVELENGTH"}
+      enabled={resolvedGameType === "WAVELENGTH" || resolvedGameType === "FLOCK_TOGETHER"}
     />
     
     {/* MAIN GAME ARENA CONTAINER */}
-    <main className={`relative flex-grow min-h-0 flex flex-col items-stretch justify-between ${needsGameNavClearance ? "pt-16" : "pt-6"} ${currentStatus === "WAITING" ? "overflow-visible" : "overflow-hidden"}`}> 
+    <main className={`relative flex-grow min-h-0 flex flex-col items-stretch justify-between ${needsGameNavClearance ? "pt-16" : "pt-6"} ${currentStatus === "WAITING" || allowsGameScroll ? "overflow-visible" : "overflow-hidden"}`}> 
       
       {/* GAME WRAPPER */}
-      <div className={`flex-1 min-h-0 w-full flex flex-col items-stretch px-4 pb-4 ${currentStatus === "WAITING" ? "justify-start overflow-visible" : "justify-center overflow-hidden"}`}>
+      <div className={`flex-1 min-h-0 w-full flex flex-col items-stretch px-4 pb-4 ${currentStatus === "WAITING" || allowsGameScroll ? "justify-start overflow-visible" : "justify-center overflow-hidden"}`}>
         
         {currentStatus === "WAITING" && resolvedGameType === "WAVELENGTH" ? (
           <WavelengthLobby
@@ -254,6 +256,8 @@ return (
           <LogicGrid roomId={roomId as string} playerId={playerId!} stompClient={stompClientRef.current!} publicState={cleanPublic} privateState={privateData?.body ? JSON.parse(privateData.body) : privateData} isHost={isRoomHost} />
         ) : resolvedGameType === "WAVELENGTH" ? (
           <Wavelength roomId={roomId as string} playerId={playerId!} stompClient={stompClientRef.current!} publicState={cleanPublic} privateState={privateData?.body ? JSON.parse(privateData.body) : privateData} />
+        ) : resolvedGameType === "FLOCK_TOGETHER" ? (
+          <FlockTogether roomId={roomId as string} playerId={playerId!} stompClient={stompClientRef.current!} publicState={cleanPublic} privateState={privateData?.body ? JSON.parse(privateData.body) : privateData} />
         ) : resolvedGameType === "QUIZ_ROYALE" ? (
           <QuizRoyale roomId={roomId as string} playerId={playerId!} playerName={playerName} stompClient={stompClientRef.current!} publicState={cleanPublic} synchronizedPlayers={synchronizedPlayers} />
         ) : (
@@ -278,7 +282,7 @@ return (
     </main>
 
     {/* RIGHT SIDEBAR LAYOUT CONTAINER */}
-    {resolvedGameType !== "WAVELENGTH" && <aside className="hidden w-80 shrink-0 overflow-y-auto border-l border-zinc-900 bg-black pt-16 lg:block">
+    {resolvedGameType !== "WAVELENGTH" && resolvedGameType !== "FLOCK_TOGETHER" && <aside className="hidden w-80 shrink-0 overflow-y-auto border-l border-zinc-900 bg-black pt-16 lg:block">
       <Leaderboard scoreBoard={sortedPlayers} localPlayerName={playerName} activePlayerId={cleanPublic?.gameSpecificPublicData?.currentPlayerId} gameType={resolvedGameType} />
     </aside>}
   </div>
