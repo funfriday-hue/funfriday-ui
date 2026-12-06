@@ -644,7 +644,7 @@ export default function HomePage() {
 
             <nav aria-label="Board games">
               <h3 className="text-xs font-black uppercase tracking-[.18em] text-amber-200">Board games</h3>
-              <ul className="mt-4 space-y-2 text-sm text-zinc-400"><li><Link href="/telepathy" className="transition-colors hover:text-cyan-200">Telepathy</Link></li></ul>
+              <ul className="mt-4 space-y-2 text-sm text-zinc-400"><li><Link href="/telepathy" className="transition-colors hover:text-cyan-200">Telepathy</Link></li><li><Link href="/flock-together" className="transition-colors hover:text-cyan-200">Think Like Flock</Link></li></ul>
             </nav>
 
             <section>
